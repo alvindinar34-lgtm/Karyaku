@@ -1,6 +1,6 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\Work;
+use App\Models\{Assignment, AssignmentSubmission, Work};
 use Illuminate\Http\Request;
 
 class ReviewController extends Controller
@@ -15,7 +15,10 @@ class ReviewController extends Controller
         ];
         $pending = Work::with(['user', 'category'])->where('status', 'pending')->oldest()->get();
         $history = Work::with('user')->where('reviewed_by', $r->user()->id)->latest('reviewed_at')->take(6)->get();
-        return view('guru.dashboard', compact('stats', 'pending', 'history'));
+        $uid = $r->user()->id;
+        $tugas = Assignment::where('teacher_id', $uid)->withCount('submissions')->latest()->take(4)->get();
+        $toGrade = AssignmentSubmission::whereNull('graded_at')->whereHas('assignment', fn ($q) => $q->where('teacher_id', $uid))->count();
+        return view('guru.dashboard', compact('stats', 'pending', 'history', 'tugas', 'toGrade'));
     }
 
     public function show(Work $work)

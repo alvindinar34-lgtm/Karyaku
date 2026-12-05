@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{AuthController, HomeController, InteractionController, ReviewController, WorkController};
+use App\Http\Controllers\{AssignmentController, StudentAssignmentController, AuthController, HomeController, InteractionController, ReviewController, WorkController};
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
@@ -29,11 +29,27 @@ Route::middleware('auth')->group(function () {
         Route::get('/karya/{work}/edit', [WorkController::class, 'edit'])->name('works.edit');
         Route::put('/karya/{work}', [WorkController::class, 'update'])->name('works.update');
         Route::delete('/karya/{work}', [WorkController::class, 'destroy'])->name('works.destroy');
+
+        // Tugas dari guru
+        Route::get('/tugas', [StudentAssignmentController::class, 'index'])->name('student.assignments.index');
+        Route::get('/tugas/{assignment}', [StudentAssignmentController::class, 'show'])->name('student.assignments.show');
+        Route::post('/tugas/{assignment}/kumpul', [StudentAssignmentController::class, 'submit'])->name('student.assignments.submit');
     });
 
     Route::middleware(EnsureRole::class . ':guru')->prefix('guru')->group(function () {
         Route::get('/dashboard', [ReviewController::class, 'dashboard'])->name('guru.dashboard');
         Route::get('/review/{work}', [ReviewController::class, 'show'])->name('guru.review');
         Route::post('/review/{work}', [ReviewController::class, 'decide'])->name('guru.decide');
+
+        // Manajemen tugas
+        Route::get('/tugas', [AssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('/tugas/baru', [AssignmentController::class, 'create'])->name('assignments.create');
+        Route::post('/tugas', [AssignmentController::class, 'store'])->name('assignments.store');
+        Route::get('/tugas/{assignment}', [AssignmentController::class, 'show'])->name('assignments.show');
+        Route::get('/tugas/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
+        Route::put('/tugas/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+        Route::delete('/tugas/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+        Route::get('/tugas/{assignment}/pengumpulan/{submission}', [AssignmentController::class, 'submission'])->name('assignments.submission');
+        Route::post('/tugas/{assignment}/pengumpulan/{submission}', [AssignmentController::class, 'grade'])->name('assignments.grade');
     });
 });
